@@ -1,0 +1,65 @@
+#include <iostream>
+#include <vector>
+#include <string>
+
+// 加密/解密函数
+std::vector<unsigned char> xor_crypt(const std::vector<unsigned char>& data,
+    const std::string& key) {
+    std::vector<unsigned char> result;
+
+    if (key.empty()) return data; // 空密钥直接返回原数据
+
+    size_t key_len = key.size();
+    for (size_t i = 0; i < data.size(); ++i) {
+        // 使用密钥字符循环进行异或操作
+        unsigned char encrypted_char = data[i] ^ key[i % key_len];
+        result.push_back(encrypted_char);
+    }
+
+    return result;
+}
+
+// 将字节向量转换为十六进制字符串（用于显示）
+std::string bytes_to_hex(const std::vector<unsigned char>& bytes) {
+    const char hex_chars[] = "0123456789ABCDEF";
+    std::string hex_string;
+
+    for (auto byte : bytes) {
+        hex_string += hex_chars[(byte >> 4) & 0x0F];
+        hex_string += hex_chars[byte & 0x0F];
+        hex_string += ' '; // 添加空格分隔符
+    }
+
+    return hex_string;
+}
+
+int main() {
+    // 用户输入
+    std::string input, key;
+    std::cout << "Enter text to encrypt: ";
+    std::getline(std::cin, input);
+    std::cout << "Enter encryption key: ";
+    std::getline(std::cin, key);
+
+    // 转换输入为字节向量
+    std::vector<unsigned char> data(input.begin(), input.end());
+
+    // 加密过程
+    std::vector<unsigned char> encrypted = xor_crypt(data, key);
+    std::cout << "\nEncrypted data (hex): " << bytes_to_hex(encrypted) << std::endl;
+
+    // 解密过程
+    std::vector<unsigned char> decrypted = xor_crypt(encrypted, key);
+    std::string decrypted_str(decrypted.begin(), decrypted.end());
+    std::cout << "Decrypted text: " << decrypted_str << std::endl;
+
+    // 验证
+    if (decrypted_str == input) {
+        std::cout << "\n[SUCCESS] Original and decrypted text match!" << std::endl;
+    }
+    else {
+        std::cout << "\n[ERROR] Decryption failed!" << std::endl;
+    }
+
+    return 0;
+}
